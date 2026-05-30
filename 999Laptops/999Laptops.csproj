@@ -7,12 +7,15 @@
     <UserSecretsId>690b7495-1c67-4e6a-a0a6-86130983b7f2</UserSecretsId>
   </PropertyGroup>
 
+
+
   <ItemGroup>
-    <PackageReference Include="Azure.Core" Version="1.56.0" />
+    <PackageReference Include="Azure.Core" Version="1.57.0" />
     <PackageReference Include="Azure.Extensions.AspNetCore.Configuration.Secrets" Version="1.5.1" />
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
     <PackageReference Include="Azure.Storage.Blobs" Version="12.28.0" />
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+    <PackageReference Include="HtmlSanitizer" Version="9.0.892" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.8" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.8">
       <PrivateAssets>all</PrivateAssets>
@@ -30,11 +33,6 @@
     <Content Update="wwwroot\img\logo.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Pages\Admin\Orders\" />
-    <Folder Include="Pages\Admin\Products\" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,257 @@
-﻿namespace 999Laptops.Pages.Admin
-{
-    public class Index
-    {
+﻿@page
+@model LaptopEcommerceAndMore.Pages.Admin.IndexModel
+
+<div class="app-content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-3 col-sm-6 col-12">
+                <div class="small-box text-bg-primary">
+                    <div class="inner">
+                        <h3>$@Model.TotalRevenue.ToString("N2")</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                    <div class="small-box-icon">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-sm-6 col-12">
+                <div class="small-box text-bg-success">
+                    <div class="inner">
+                        <h3>@Model.LaptopsInStock</h3>
+                        <p>Laptops In Stock</p>
+                    </div>
+                    <div class="small-box-icon">
+                        <i class="bi bi-laptop"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-sm-6 col-12">
+                @if (Model.PendingOrders > 0)
+                {
+                    <a asp-page="/Admin/Orders/Index" class="small-box text-bg-warning d-block text-decoration-none position-relative pivot-box" title="Click to view pending orders">
+                        <div class="inner">
+                            <h3 class="fw-bold">@Model.PendingOrders</h3>
+                            <p class="mb-0 text-dark">Pending Orders</p>
+                            <small class="text-danger fw-semibold"><i class="bi bi-arrow-right-circle-fill me-1"></i>Process now</small>
+                        </div>
+                        <div class="small-box-icon">
+                            <i class="bi bi-bell-fill text-dark text-opacity-75 animate-bounce"></i>
+                        </div>
+                    </a>
+                }
+                else
+                {
+                    <div class="small-box text-bg-warning">
+                        <div class="inner">
+                            <h3>@Model.PendingOrders</h3>
+                            <p>Pending Orders</p>
+                        </div>
+                        <div class="small-box-icon">
+                            <i class="bi bi-cart-check"></i>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="col-lg-3 col-sm-6 col-12">
+                <div class="small-box text-bg-info text-white">
+                    <div class="inner">
+                        <h3>@Model.TotalUsers</h3>
+                        <p>Registered Customers</p>
+                    </div>
+                    <div class="small-box-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3 class="card-title fw-bold"><i class="bi bi-clock-history me-2"></i>Recent Orders (Top 5)</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th style="width: 100px;">Order ID</th>
+                                <th>Customer Email</th>
+                                <th style="width: 160px;">Order Date</th>
+                                <th style="width: 140px;">Total Amount</th>
+                                <th style="width: 120px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.RecentOrders.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-3">No orders found</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var order in Model.RecentOrders)
+                                {
+                                    <tr>
+                                        <td><strong>#@order.OrderID</strong></td>
+                                        <td>@order.User?.Email</td>
+                                        <td>@order.OrderDate.ToString("MM/dd/yyyy HH:mm")</td>
+                                        <td><strong>$@order.TotalAmount.ToString("N2")</strong></td>
+                                        <td>
+                                            @if (order.Status == "Pending")
+                                            {
+                                                <span class="badge text-bg-warning">Pending</span>
+                                            }
+                                            else if (order.Status == "Processing")
+                                            {
+                                                <span class="badge text-bg-info">Processing</span>
+                                            }
+                                            else if (order.Status == "Shipped")
+                                            {
+                                                <span class="badge text-bg-primary">Shipped</span>
+                                            }
+                                            else if (order.Status == "Delivered")
+                                            {
+                                                <span class="badge text-bg-success">Delivered</span>
+                                            }
+                                            else if (order.Status == "Cancelled")
+                                            {
+                                                <span class="badge text-bg-danger">Cancelled</span>
+                                            }
+                                            else if (order.Status == "Paid")
+                                            {
+                                                <span class="badge text-bg-success">Paid</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge text-bg-secondary">@order.Status</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4 mb-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-light">
+                        <h3 class="card-title fw-bold text-primary mb-0">
+                            <i class="bi bi-fire me-2"></i>Top 4 Best Selling Laptops
+                        </h3>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 75px;" class="ps-3">Image</th>
+                                        <th>Product Name</th>
+                                        <th class="text-center" style="width: 110px;">Units Sold</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.BestSellers)
+                                    {
+                                        <tr>
+                                            <td class="ps-3">
+                                                <img src="@("https://laptopimages2026.blob.core.windows.net/product-images/" + item.ProductImage)"
+                                                     alt="@item.ProductName"
+                                                     class="img-thumbnail"
+                                                     style="width: 45px; height: 45px; object-fit: contain; background-color: #f8f9fa; border-radius: 4px;" />
+                                            </td>
+                                            <td>
+                                                <span class="fw-semibold text-dark" style="font-size: 14px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="@item.ProductName">
+                                                    @item.ProductName
+                                                </span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-primary fs-6 px-3">@item.TotalSold</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                    @if (!Model.BestSellers.Any())
+                                    {
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-4">No sales data available yet.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-light">
+                        <h3 class="card-title fw-bold text-danger mb-0">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>Low Stock Alert (≤ 5)
+                        </h3>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-3">Product Name</th>
+                                        <th style="width: 130px;">Brand</th>
+                                        <th class="text-center" style="width: 110px;">Stock Left</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var product in Model.LowStockProducts)
+                                    {
+                                        <tr>
+                                            <td class="ps-3">
+                                                <span class="fw-semibold text-dark" style="font-size: 14px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="@product.ProductName">
+                                                    @product.ProductName
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary px-2 py-1">@(product.Brand?.BrandName ?? "Generic")</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-danger fs-6 fw-bold px-3">@product.StockQuantity</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                    @if (!Model.LowStockProducts.Any())
+                                    {
+                                        <tr>
+                                            <td colspan="3" class="text-center text-success py-4 fw-semibold">
+                                                <i class="bi bi-check-circle-fill me-1"></i>All products are well stocked!
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .pivot-box {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-}
+
+        .pivot-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15) !important;
+            filter: brightness(0.95);
+        }
+</style>

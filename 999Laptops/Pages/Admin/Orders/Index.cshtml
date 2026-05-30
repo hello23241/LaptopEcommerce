@@ -1,0 +1,106 @@
+﻿@page
+@using LaptopEcommerceAndMore.Models
+@model LaptopEcommerceAndMore.Pages.Admin.Orders.IndexModel
+
+<div class="app-content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Orders Management</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 80px;">Order ID</th>
+                                        <th>Customer Email</th>
+                                        <th style="width: 140px;">Order Date</th>
+                                        <th style="width: 120px;">Total Amount</th>
+                                        <th style="width: 100px;">Status</th>
+                                        <th style="width: 120px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.OrdersList.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted py-4">
+                                                <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                                                <p class="mt-2">No orders found</p>
+                                            </td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var order in Model.OrdersList)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <strong>#@order.OrderID</strong>
+                                                </td>
+                                                <td>
+                                                    @if (order.User != null)
+                                                    {
+                                                        @order.User.Email
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">N/A</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @order.OrderDate.ToString("MM/dd/yyyy HH:mm")
+                                                </td>
+                                                <td>
+                                                    <strong class="text-primary">$@order.TotalAmount.ToString("N2")</strong>
+                                                </td>
+                                                <td>
+                                                    @if (order.Status == "Pending")
+                                                    {
+                                                        <span class="badge bg-warning text-dark">Pending</span>
+                                                    }
+                                                    else if (order.Status == "Processing")
+                                                    {
+                                                        <span class="badge bg-info">Processing</span>
+                                                    }
+                                                    else if (order.Status == "Shipped")
+                                                    {
+                                                        <span class="badge bg-primary">Shipped</span>
+                                                    }
+                                                    else if (order.Status == "Delivered" || order.Status == "Success")
+                                                    {
+                                                        <span class="badge bg-success">Delivered</span>
+                                                    }
+                                                    else if (order.Status == "Cancelled")
+                                                    {
+                                                        <span class="badge bg-danger">Cancelled</span>
+                                                    }
+                                                    else if (order.Status == "Paid")
+                                                    {
+                                                        <span class="badge bg-success">Paid</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">@order.Status</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <a href="/Admin/Orders/Details/@order.OrderID" class="btn btn-sm btn-primary" title="View Details">
+                                                        <i class="bi bi-eye"></i> View Details
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

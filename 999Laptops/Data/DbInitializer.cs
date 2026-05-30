@@ -1,12 +1,13 @@
 ﻿using LaptopEcommerceAndMore.Models;
-using LaptopEcommerceAndMore.Data;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace LaptopEcommerceAndMore.Data
 {
     public static class DbInitializer
     {
-        public static void Initialize(ApplicationDbContext context)
+        public static void Initialize(ApplicationDbContext context, IWebHostEnvironment env)
         {
             // Apply migrations and ensure database exists
             context.Database.Migrate();
@@ -14,141 +15,163 @@ namespace LaptopEcommerceAndMore.Data
             // Exit if data already exists
             if (context.Products.Any()) return;
 
-            // 1. Seed Brands (Based on your Brand Model)
-            var asus = new Brands { BrandName = "ASUS", BrandLogo = "asus_logo.png", ContactInfo = "support@asus.com", Address = "Taiwan" };
-            var dell = new Brands { BrandName = "Dell", BrandLogo = "dell_logo.png", ContactInfo = "contact@dell.com", Address = "USA" };
-            var logi = new Brands { BrandName = "Logitech", BrandLogo = "logitech_logo.png", ContactInfo = "sales@logitech.com", Address = "Switzerland" };
-            var razer = new Brands { BrandName = "Razer", BrandLogo = "razer_logo.png", ContactInfo = "info@razer.com", Address = "USA" };
-            var apple = new Brands { BrandName = "Apple", BrandLogo = "apple_logo.png", ContactInfo = "support@apple.com", Address = "USA" };
+            // Directory where images are stored
+            var webRoot = string.IsNullOrWhiteSpace(env.WebRootPath)
+                ? Path.Combine(AppContext.BaseDirectory, "wwwroot")
+                : env.WebRootPath;
 
-            context.Brands.AddRange(asus, dell, logi, razer, apple);
+            var imgDir = Path.Combine(webRoot, "img");
+            var allowedExts = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
 
-            // 2. Seed Categories (Including the required Description field)
-            var catLaptop = new Categories
-            {
-                CategoryName = "Laptops",
-                Slug = "laptops",
-                Icon = "fa-laptop",
-                Description = "High-performance portable computers"
-            };
-            var catAccessory = new Categories
-            {
-                CategoryName = "Accessories",
-                Slug = "accessories",
-                Icon = "fa-mouse",
-                Description = "Essential computer peripherals"
-            };
+            var imageFiles = Directory.Exists(imgDir)
+                ? Directory.GetFiles(imgDir)
+                    .Where(f => allowedExts.Contains(Path.GetExtension(f).ToLowerInvariant()))
+                    .Select(Path.GetFileName)
+                    .Where(f => !string.IsNullOrWhiteSpace(f))
+                    .ToList()
+                : new List<string>();
 
-            context.Categories.AddRange(catLaptop, catAccessory);
+            Console.WriteLine($"SEED: Image directory = {imgDir}");
+            Console.WriteLine($"SEED: Found {imageFiles.Count} supported image file(s).");
 
-            // Save to ensure Parent Categories have IDs
-            context.SaveChanges();
+            // Prepare dictionaries from existing data (idempotent seeding)
+            var brandsDict = context.Brands
+                .AsNoTracking()
+                .ToDictionary(b => b.BrandName, b => b.BrandId, StringComparer.OrdinalIgnoreCase);
 
-            var catGaming = new Categories
-            {
-                CategoryName = "Gaming Laptops",
-                Slug = "gaming-laptops",
-                ParentCategory = catLaptop,
-                Description = "Laptops designed for high-end gaming",
-                Icon = "fa-gamepad"
-            };
-            var catOffice = new Categories
-            {
-                CategoryName = "Office Laptops",
-                Slug = "office-laptops",
-                ParentCategory = catLaptop,
-                Description = "Reliable laptops for daily work",
-                Icon = "fa-briefcase"
-            };
-            var catMouse = new Categories
-            {
-                CategoryName = "Mouse & Keyboard",
-                Slug = "mouse-keyboard",
-                ParentCategory = catAccessory,
-                Description = "Input devices for your setup",
-                Icon = "fa-keyboard"
-            };
+            var categoriesDict = context.Categories
+                .AsNoTracking()
+                .ToDictionary(c => c.Slug, c => c.CategoryId, StringComparer.OrdinalIgnoreCase);
 
-            context.Categories.AddRange(catGaming, catOffice, catMouse);
-            context.SaveChanges();
-
-            // 3. Seed Products
-            var p1 = new Products
+            // Ensure base categories
+            if (!categoriesDict.ContainsKey("laptops"))
             {
-                ProductName = "ROG Zephyrus G14",
-                Brand = asus,
-                Category = catGaming,
-                BasePrice = 1500,
-                StockQuantity = 10,
-                ProductImage = "g14.jpg",
-                Status = "Available",
-                Description = "Powerful 14-inch gaming laptop."
-            };
-            var p2 = new Products
-            {
-                ProductName = "Dell XPS 13",
-                Brand = dell,
-                Category = catOffice,
-                BasePrice = 1200,
-                StockQuantity = 15,
-                ProductImage = "xps13.jpg",
-                Status = "Available",
-                Description = "Premium ultrabook for professionals."
-            };
-            var p3 = new Products
-            {
-                ProductName = "MacBook Pro M3",
-                Brand = apple,
-                Category = catOffice,
-                BasePrice = 2000,
-                StockQuantity = 5,
-                ProductImage = "mbp.jpg",
-                Status = "Available",
-                Description = "Next-generation Apple Silicon performance."
-            };
-            var p4 = new Products
-            {
-                ProductName = "Logitech G Pro X",
-                Brand = logi,
-                Category = catMouse,
-                BasePrice = 150,
-                StockQuantity = 50,
-                ProductImage = "mouse.jpg",
-                Status = "Available",
-                Description = "Pro-grade wireless gaming mouse."
-            };
-
-            context.Products.AddRange(p1, p2, p3, p4);
-            context.SaveChanges();
-
-            // 4. Seed ProductDetails (1:1 Relationship)
-            var details = new List<ProductDetails>
-            {
-                new ProductDetails
+                var catLaptop = new Categories
                 {
-                    Product = p1,
-                    CPU = "AMD Ryzen 9", RAM = "16GB DDR5", GPU = "RTX 4060",
-                    Display = "14 inch OLED", Storage = "1TB SSD", Battery = "76Wh",
-                    Weight = "1.5kg", OS = "Windows 11", Extra = "Backlit Keyboard"
-                },
-                new ProductDetails
+                    CategoryName = "Laptops",
+                    Slug = "laptops",
+                    Icon = "fa-laptop",
+                    Description = "All laptop products"
+                };
+                context.Categories.Add(catLaptop);
+                context.SaveChanges();
+                categoriesDict[catLaptop.Slug] = catLaptop.CategoryId;
+            }
+
+            if (!categoriesDict.ContainsKey("accessories"))
+            {
+                var catAccessory = new Categories
                 {
-                    Product = p2,
-                    CPU = "Intel Core i7", RAM = "16GB LPDDR5", GPU = "Intel Iris Xe",
-                    Display = "13.4 inch FHD+", Storage = "512GB SSD", Battery = "51Wh",
-                    Weight = "1.2kg", OS = "Windows 11", Extra = "InfinityEdge Display"
-                },
-                new ProductDetails
+                    CategoryName = "Accessories",
+                    Slug = "accessories",
+                    Icon = "fa-mouse",
+                    Description = "Accessories and peripherals"
+                };
+                context.Categories.Add(catAccessory);
+                context.SaveChanges();
+                categoriesDict[catAccessory.Slug] = catAccessory.CategoryId;
+            }
+
+            // Helper functions
+            string ToTitle(string s) => CultureInfo.CurrentCulture.TextInfo.ToTitleCase(s?.Replace('-', ' ').Replace('_', ' ').Trim() ?? "");
+
+            var rnd = new Random();
+
+            foreach (var img in imageFiles)
+            {
+                var name = Path.GetFileNameWithoutExtension(img);
+                if (string.IsNullOrWhiteSpace(name)) continue;
+
+                // Split by delimiters
+                var tokens = name.Split(new[] { '-', '_', ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                                 .Select(t => t.Trim())
+                                 .ToArray();
+                if (tokens.Length == 0) continue;
+
+                // Heuristic: first token = brand, rest = model
+                var brandToken = ToTitle(tokens[0]);
+                var modelToken = tokens.Length > 1 ? ToTitle(string.Join(' ', tokens.Skip(1))) : ToTitle(tokens[0]);
+
+                // Determine category
+                var lower = name.ToLowerInvariant();
+                string categorySlug = "laptops";
+                if (lower.Contains("gaming") || lower.Contains("gamer")) categorySlug = "gaming-laptops";
+                else if (lower.Contains("office") || lower.Contains("xps") || lower.Contains("macbook") || lower.Contains("pro")) categorySlug = "office-laptops";
+                else if (lower.Contains("mouse") || lower.Contains("keyboard") || lower.Contains("headset") || lower.Contains("logitech")) categorySlug = "accessories";
+
+                // Ensure category exists
+                if (!categoriesDict.TryGetValue(categorySlug, out var categoryId))
                 {
-                    Product = p3,
-                    CPU = "Apple M3 Chip", RAM = "8GB Unified", GPU = "10-Core GPU",
-                    Display = "14.2 inch Liquid Retina", Storage = "512GB SSD", Battery = "70Wh",
-                    Weight = "1.6kg", OS = "macOS", Extra = "Touch ID"
+                    var category = new Categories
+                    {
+                        CategoryName = ToTitle(categorySlug.Replace('-', ' ')),
+                        Slug = categorySlug,
+                        Icon = "fa-folder",
+                        Description = "Auto-generated category"
+                    };
+                    context.Categories.Add(category);
+                    context.SaveChanges();
+                    categoryId = category.CategoryId;
+                    categoriesDict[categorySlug] = categoryId;
                 }
-            };
 
-            context.ProductDetails.AddRange(details);
-            context.SaveChanges();
+                // Ensure brand exists
+                if (!brandsDict.TryGetValue(brandToken, out var brandId))
+                {
+                    var brand = new Brands
+                    {
+                        BrandName = brandToken,
+                        BrandLogo = string.Empty,
+                        ContactInfo = string.Empty,
+                        Address = string.Empty
+                    };
+                    context.Brands.Add(brand);
+                    context.SaveChanges();
+                    brandId = brand.BrandId;
+                    brandsDict[brandToken] = brandId;
+                }
+
+                // Avoid duplicate products by image file name
+                if (context.Products.Any(p => p.ProductImage == img))
+                {
+                    continue;
+                }
+
+                // Create product
+                var product = new Products
+                {
+                    ProductName = string.IsNullOrWhiteSpace(modelToken) ? brandToken : modelToken,
+                    BrandID = brandId,
+                    CategoryID = categoryId,
+                    BasePrice = Math.Round((decimal)(rnd.NextDouble() * 1800 + 100), 2),
+                    StockQuantity = rnd.Next(5, 100),
+                    ProductImage = img,
+                    Status = "Available",
+                    Description = "Auto-generated from image: " + img
+                };
+
+                context.Products.Add(product);
+                context.SaveChanges();
+
+                // Optionally add simple ProductDetails placeholder
+                var details = new ProductDetails
+                {
+                    Product = product,
+                    CPU = "TBD",
+                    RAM = "TBD",
+                    GPU = "TBD",
+                    Display = "TBD",
+                    Storage = "TBD",
+                    Battery = "TBD",
+                    Weight = "TBD",
+                    OS = "TBD",
+                    Extra = "Generated from images"
+                };
+                context.ProductDetails.Add(details);
+                context.SaveChanges();
+            }
+
+            Console.WriteLine($"SEED: Completed. Inserted {context.Products.Count()} product(s).");
         }
     }
 }

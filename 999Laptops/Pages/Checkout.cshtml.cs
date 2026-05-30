@@ -131,9 +131,7 @@ namespace LaptopEcommerceAndMore.Pages
                 // Ghi nhận đơn hàng thật vào Database với trạng thái Chờ chuyển khoản
                 int generatedOrderId = await InsertOrderToDatabase(userId, finalTotalUsd, "VietQR", "Awaiting Transfer", actualShippingAddress, userCart);
 
-                // Giải phóng sạch sẽ giỏ hàng ngay sau khi đơn hàng đã được lập thành công
-                await _cartService.ClearCartAsync(HttpContext, userId);
-
+                // Với VietQR: chỉ xóa giỏ hàng sau khi trạng thái đơn được xác nhận Paid
                 string safeDescription = Uri.EscapeDataString(description);
                 string vietQrImageUrl = $"https://img.vietqr.io/image/{yourBank}-{yourAccountNo}-compact.png?amount={finalTotalVnd}&addInfo={safeDescription}";
 
@@ -185,6 +183,15 @@ namespace LaptopEcommerceAndMore.Pages
             var order = await _context.Orders.FirstOrDefaultAsync(o => o.OrderID == orderId);
             if (order != null)
             {
+                if (order.Status == "Paid" || order.Status == "Paid / Processing")
+                {
+                    var userIdString = HttpContext.Session.GetString("UserId");
+                    if (int.TryParse(userIdString, out int userId))
+                    {
+                        await _cartService.ClearCartAsync(HttpContext, userId);
+                    }
+                }
+
                 return new JsonResult(new { success = true, status = order.Status });
             }
             return new JsonResult(new { success = false });

@@ -1,0 +1,81 @@
+﻿@page "{id:int}"
+@model LaptopEcommerceAndMore.Pages.Admin.Products.EditModel
+@{
+    ViewData["Title"] = "Edit Product Metadata";
+}
+
+<div class="app-content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Edit Laptop Information</h3>
+                    </div>
+                    <form method="post" class="form-horizontal">
+                        <input type="hidden" asp-for="Product.ProductID" />
+                        <div class="card-body">
+                            <div class="form-group mb-3">
+                                <label asp-for="Product.ProductName" class="form-label">Product Name <span class="text-danger">*</span></label>
+                                <input asp-for="Product.ProductName" class="form-control" placeholder="Enter product name" required />
+                                <span asp-validation-for="Product.ProductName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Product.Description" class="form-label">Fallback Description (Plain Text)</label>
+                                <textarea asp-for="Product.Description" class="form-control" rows="3" placeholder="Enter fallback product description"></textarea>
+                                <span asp-validation-for="Product.Description" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Product.BrandID" class="form-label">Brand <span class="text-danger">*</span></label>
+                                <select asp-for="Product.BrandID" asp-items="Model.BrandSelectList" class="form-select" required>
+                                    <option value="">-- Select a brand --</option>
+                                </select>
+                                <span asp-validation-for="Product.BrandID" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Product.BasePrice" class="form-label">Price ($) <span class="text-danger">*</span></label>
+                                <input asp-for="Product.BasePrice" class="form-control" placeholder="0.00" step="0.01" required />
+                                <span asp-validation-for="Product.BasePrice" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Product.StockQuantity" class="form-label">Stock Quantity <span class="text-danger">*</span></label>
+                                <input asp-for="Product.StockQuantity" class="form-control" placeholder="0" type="number" required />
+                                <span asp-validation-for="Product.StockQuantity" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Product.ProductImage" class="form-label">Product Image File Name</label>
+                                <input asp-for="Product.ProductImage" class="form-control" placeholder="e.g. dell-g15.png" />
+                                <small class="text-muted d-block mt-1">Images are hosted in Azure Blob Storage container.</small>
+                                <span asp-validation-for="Product.ProductImage" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Product.CategoryID" class="form-label">Category ID</label>
+                                <input asp-for="Product.CategoryID" class="form-control" placeholder="1" type="number" />
+                                <span asp-validation-for="Product.CategoryID" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary">
+                                Next <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                            <a href="/Admin/Products/Index" class="btn btn-secondary ms-2">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,6 +1,96 @@
-﻿namespace 999Laptops.Pages.Admin
-{
-    public class _AdminLayout
-    {
-    }
-}
+﻿@* File Layout dành riêng cho phân hệ Admin Panel *@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Panel - Laptop Store</title>
+
+    <link rel="stylesheet" href="/admin-assets/css/adminlte.min.css" />
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+    @Html.AntiForgeryToken()
+
+    <div class="app-wrapper">
+        <header class="app-header navbar navbar-expand bg-body">
+            <div class="container-fluid">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                            <i class="bi bi-list"></i>
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-danger fw-bold" href="/Account/Logout">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </header>
+
+        <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+            <div class="sidebar-brand">
+                <a href="/Admin/Index" class="brand-link">
+                    <img src="/admin-assets/assets/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image opacity-75 shadow" />
+                    <span class="brand-text fw-light">Laptop Admin</span>
+                </a>
+            </div>
+            
+            <div class="sidebar-wrapper">
+                <nav class="mt-2">
+                    <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="navigation" aria-label="Main navigation" data-accordion="false">
+                        
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a href="/Admin/Index" class="nav-link">
+                                    <i class="nav-icon bi bi-house"></i>
+                                    <p>Main menu</p>
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Admin") || User.IsInRole("WarehouseStaff"))
+                        {
+                            <li class="nav-item">
+                                <a href="/Admin/Products/Index" class="nav-link">
+                                    <i class="nav-icon bi bi-laptop"></i>
+                                    <p>Products management</p>
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Admin") || User.IsInRole("OrderManager"))
+                        {
+                            <li class="nav-item">
+                                <a href="/Admin/Orders/Index" class="nav-link">
+                                    <i class="nav-icon bi bi-cart3"></i>
+                                    <p>Orders management</p>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="app-main pt-3">
+            <div class="container-fluid">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+    
+    <script src="/admin-assets/js/adminlte.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

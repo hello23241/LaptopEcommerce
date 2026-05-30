@@ -35,14 +35,13 @@ namespace LaptopEcommerceAndMore.Services
             {
                 query = query.Where(p => p.CategoryID == categoryId.Value);
             }
-
             if (brandId.HasValue)
             {
                 query = query.Where(p => p.BrandID == brandId.Value);
             }
-
             return await query
-                .OrderBy(p => p.ProductID)
+                .OrderByDescending(p => p.Category != null && p.Category.CategoryName.ToLower().Contains("laptop"))
+                .ThenBy(p => p.ProductID)
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();

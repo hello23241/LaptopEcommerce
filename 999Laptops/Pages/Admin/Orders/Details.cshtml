@@ -1,0 +1,236 @@
+﻿@page "{id:int}"
+@using LaptopEcommerceAndMore.Models
+@model LaptopEcommerceAndMore.Pages.Admin.Orders.DetailsModel
+
+<div class="app-content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <!-- Invoice Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Order Details</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Customer & Order Info Section -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5 class="mb-3"><strong>Customer Information</strong></h5>
+                                <p class="mb-1">
+                                    <strong>Name:</strong> 
+                                    @if (Model.Order.User != null)
+                                    {
+                                        @Model.Order.User.FullName
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </p>
+                                <p class="mb-1">
+                                    <strong>Email:</strong>
+                                    @if (Model.Order.User != null)
+                                    {
+                                        @Model.Order.User.Email
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </p>
+                                <p class="mb-1">
+                                    <strong>Phone:</strong>
+                                    @if (Model.Order.User?.PhoneNumber != null)
+                                    {
+                                        @Model.Order.User.PhoneNumber
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Address:</strong>
+                                    @if (Model.Order.User?.Address != null)
+                                    {
+                                        @Model.Order.User.Address
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="mb-3"><strong>Order Information</strong></h5>
+                                <p class="mb-1">
+                                    <strong>Order ID:</strong> #@Model.Order.OrderID
+                                </p>
+                                <p class="mb-1">
+                                    <strong>Order Date:</strong> @Model.Order.OrderDate.ToString("MM/dd/yyyy HH:mm:ss")
+                                </p>
+                                <p class="mb-1">
+                                    <strong>Payment Method:</strong> @(Model.Order.PaymentMethod ?? "N/A")
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Status:</strong>
+                                    @if (Model.Order.Status == "Pending")
+                                    {
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    }
+                                    else if (Model.Order.Status == "Processing")
+                                    {
+                                        <span class="badge bg-info">Processing</span>
+                                    }
+                                    else if (Model.Order.Status == "Shipped")
+                                    {
+                                        <span class="badge bg-primary">Shipped</span>
+                                    }
+                                    else if (Model.Order.Status == "Delivered" || Model.Order.Status == "Success")
+                                    {
+                                        <span class="badge bg-success">Delivered</span>
+                                    }
+                                    else if (Model.Order.Status == "Cancelled")
+                                    {
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    }
+                                    else if (Model.Order.Status == "Paid")
+                                    {
+                                        <span class="badge bg-success">Paid</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@Model.Order.Status</span>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- Order Items Table -->
+                        <h5 class="mb-3"><strong>Order Items</strong></h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 80px;">Image</th>
+                                        <th>Product Name</th>
+                                        <th style="width: 100px;">Unit Price</th>
+                                        <th style="width: 80px;">Quantity</th>
+                                        <th style="width: 120px;">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.Order.OrderDetails == null || Model.Order.OrderDetails.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted py-4">
+                                                No items in this order
+                                            </td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var item in Model.Order.OrderDetails)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    @if (item.Product?.ProductImage != null)
+                                                    {
+                                                        <img src="@("https://laptopimages2026.blob.core.windows.net/product-images/" + item.Product.ProductImage)" alt="@item.Product.ProductName" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <div style="width: 60px; height: 60px; background-color: #e9ecef; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                                                            <i class="bi bi-image text-muted"></i>
+                                                        </div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <strong>@(item.Product?.ProductName ?? "Unknown Product")</strong>
+                                                </td>
+                                                <td>
+                                                    $@item.UnitPrice.ToString("N2")
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Quantity
+                                                </td>
+                                                <td class="text-end">
+                                                    <strong class="text-primary">$@((item.UnitPrice * item.Quantity).ToString("N2"))</strong>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- Total & Action Buttons -->
+                        <div class="row">
+                            <div class="col-md-8"></div>
+                            <div class="col-md-4">
+                                <div class="bg-light p-3 rounded mb-4">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Subtotal:</span>
+                                        <strong>$@Model.Order.TotalAmount.ToString("N2")</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fs-5"><strong>Total:</strong></span>
+                                        <span class="fs-5 text-success"><strong>$@Model.Order.TotalAmount.ToString("N2")</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="btn-group" role="group">
+                                    @if (Model.Order.Status == "Pending")
+                                    {
+                                        <form method="post" asp-page-handler="UpdateStatus" style="display: inline;">
+                                            <input type="hidden" name="id" value="@Model.Order.OrderID" />
+                                            <input type="hidden" name="status" value="Success" />
+                                            <button type="submit" class="btn btn-success">
+                                                <i class="bi bi-check-circle"></i> Approve & Mark as Paid
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (Model.Order.Status != "Cancelled" && Model.Order.Status != "Delivered" && Model.Order.Status != "Success")
+                                    {
+                                        <form method="post" asp-page-handler="UpdateStatus" style="display: inline;">
+                                            <input type="hidden" name="id" value="@Model.Order.OrderID" />
+                                            <input type="hidden" name="status" value="Cancelled" />
+                                            <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this order?');">
+                                                <i class="bi bi-x-circle"></i> Cancel Order
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <a href="/Admin/Orders/Index" class="btn btn-secondary">
+                                        <i class="bi bi-arrow-left"></i> Back to List
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-group {
+        gap: 0.5rem;
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .btn-group form {
+        margin-right: 0.25rem;
+    }
+</style>

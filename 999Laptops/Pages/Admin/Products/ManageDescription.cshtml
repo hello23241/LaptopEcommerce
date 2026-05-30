@@ -1,0 +1,80 @@
+﻿@page "{id:int}"
+@model LaptopEcommerceAndMore.Pages.Admin.Products.ManageDescriptionModel
+@{
+    ViewData["Title"] = "Manage Dynamic Layout Description";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 text-dark mb-0">Customizing Layout Description</h2>
+            <p class="text-muted small mb-0">Product: <strong>@Model.ProductName</strong></p>
+        </div>
+        <a href="/Admin/Products/Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Exit Editor
+        </a>
+    </div>
+
+    <form method="post">
+        <input type="hidden" asp-for="ProductId" />
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light py-3">
+                        <h3 class="card-title h6 mb-0 text-uppercase tracking-wider text-secondary">HTML Code Composer</h3>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label text-muted small">Write customized HTML, Bootstrap classes, or inline styles safely:</label>
+                            <textarea asp-for="Description" id="htmlEditor" class="form-control font-monospace text-dark bg-light"
+                                      rows="22" style="font-size: 13px; line-height: 1.5;"
+                                      placeholder="<h3>Unleash Monster Performance</h3><div class='p-3 bg-light'>...</div>"></textarea>
+                        </div>
+                        <div class="mt-auto pt-3 border-top d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-shield-check"></i> Sanitize & Save Description
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h3 class="card-title h6 mb-0 text-uppercase tracking-wider text-danger">
+                            <i class="bi bi-eye"></i> Live Public Storefront Preview
+                        </h3>
+                        <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1" style="font-size: 11px;">Interactive Mode</span>
+                    </div>
+                    <div class="card-body bg-white position-relative" style="min-height: 400px;">
+                        <div id="previewCanvas" class="product-description-content border rounded p-4 overflow-auto bg-white"
+                             style="position: absolute; top: 16px; bottom: 16px; left: 16px; right: 16px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const htmlEditor = document.getElementById("htmlEditor");
+            const previewCanvas = document.getElementById("previewCanvas");
+
+            function updateLivePreview() {
+                // Instantly inject raw markup string directly into sandbox frame block
+                previewCanvas.innerHTML = htmlEditor.value;
+            }
+
+            // Bind input changes directly to sync the visual representation panel immediately
+            htmlEditor.addEventListener("input", updateLivePreview);
+
+            // Execute first rendering pass on layout load lifecycle instance state triggers
+            updateLivePreview();
+        });
+    </script>
+}

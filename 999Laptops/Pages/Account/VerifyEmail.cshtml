@@ -4,7 +4,6 @@
     ViewData["Title"] = "Verify Email";
     Layout = "~/Pages/Shared/_Layout.cshtml";
 }
-
 <style>
     .otp-wrapper {
         padding: 40px 0;
@@ -65,15 +64,14 @@
             cursor: not-allowed;
         }
 </style>
-
 <div class="otp-wrapper">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-5">
                 <div class="otp-card">
                     <div class="section-title">
-                        <h3 class="title">Xác th?c Email</h3>
-                        
+                        <h3 class="title">Email Verification</h3>
+
                         @if (Model.StatusMessage != null)
                         {
                             var mailStatus = TempData["MailStatus"]?.ToString();
@@ -84,12 +82,12 @@
                             </div>
                         }
 
-                        <p class="text-muted">Code resent!<br /><strong>@Model.Email</strong></p>
+                        <p class="text-muted">Verification code sent to:<br /><strong>@Model.Email</strong></p>
                     </div>
 
                     <form method="post" id="otpForm">
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                        
+
                         <input type="hidden" asp-for="Email" />
                         <input type="hidden" asp-for="OtpCode" id="hiddenOtp" />
 
@@ -109,7 +107,7 @@
                         @if (Model.ShowResend)
                         {
                             <p class="text-muted">
-                                Didn't recieve a code?
+                                Didn't receive a code?
                                 <form asp-page-handler="Resend" method="post" style="display:inline;">
                                     <input type="hidden" asp-for="Email" />
                                     <button type="submit" class="resend-link">Resend code</button>
@@ -119,7 +117,7 @@
                         else
                         {
                             <p class="text-muted" style="font-size: 13px; font-style: italic;">
-                                <i class="fa fa-clock-o"></i>Please wait before resending the code again.
+                                <i class="fa fa-clock-o"></i> Please wait before requesting a new code.
                             </p>
                         }
                     </div>
@@ -133,6 +131,13 @@
     <script>
         const fields = document.querySelectorAll('.otp-field');
         const hiddenInput = document.getElementById('hiddenOtp');
+        const form = document.getElementById('otpForm');
+
+        function combineOtp() {
+            let otp = "";
+            fields.forEach(f => otp += f.value);
+            hiddenInput.value = otp.trim();
+        }
 
         fields.forEach((field, index) => {
             field.addEventListener('input', (e) => {
@@ -143,25 +148,39 @@
             });
 
             field.addEventListener('keydown', (e) => {
-                if (e.key === 'Backspace' && field.value === '' && index > 0) {
-                    fields[index - 1].focus();
+                if (e.key === 'Backspace') {
+                    if (field.value === '' && index > 0) {
+                        fields[index - 1].value = '';
+                        fields[index - 1].focus();
+                    } else {
+                        field.value = '';
+                    }
+                    combineOtp();
+                    e.preventDefault();
                 }
+            });
+
+            field.addEventListener('paste', (e) => {
+                const data = e.clipboardData.getData('text').trim();
+                if (data.length === fields.length && /^\d+$/.test(data)) {
+                    data.split('').forEach((char, i) => {
+                        fields[i].value = char;
+                    });
+                    combineOtp();
+                    fields[fields.length - 1].focus();
+                }
+                e.preventDefault();
             });
         });
 
-        function combineOtp() {
-            let otp = "";
-            fields.forEach(f => otp += f.value);
-            hiddenInput.value = otp;
-        }
-
-        fields[0].addEventListener('paste', (e) => {
-            const data = e.clipboardData.getData('text').split('');
-            if (data.length === 6) {
-                fields.forEach((f, i) => f.value = data[i]);
+        if (form) {
+            form.addEventListener('submit', function (e) {
                 combineOtp();
-                fields[5].focus();
-            }
-        });
+                if (hiddenInput.value.length !== 6) {
+                    e.preventDefault();
+                    alert("Please fill in all 6 numbers of the verification code.");
+                }
+            });
+        }
     </script>
 }

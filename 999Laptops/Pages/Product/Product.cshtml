@@ -41,6 +41,9 @@
 }
 
 <style>
+    /* ==========================================================================
+           1. ORIGINAL STOREFRONT STYLES
+           ========================================================================== */
     .slider-container {
         position: relative;
         width: 100%;
@@ -50,12 +53,14 @@
         border-radius: 4px;
         overflow: hidden;
     }
+
     .slider-wrapper {
         display: flex;
         width: 100%;
         height: 100%;
         transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
     }
+
     .slider-slide {
         min-width: 100%;
         height: 100%;
@@ -64,18 +69,22 @@
         justify-content: center;
         padding: 15px;
     }
-    .slider-slide img {
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-    }
+
+        .slider-slide img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
     .slider-zoom-image {
         transition: transform 0.2s ease;
         cursor: zoom-in;
     }
-    .slider-zoom-image.slider-zooming {
-        transform: scale(1.6);
-    }
+
+        .slider-zoom-image.slider-zooming {
+            transform: scale(1.6);
+        }
+
     .slider-btn {
         position: absolute;
         top: 50%;
@@ -95,11 +104,23 @@
         z-index: 10;
         opacity: 0;
     }
-    .slider-container:hover .slider-btn { opacity: 1; }
-    .slider-btn:hover { background: #D10024; }
-    .slider-btn-prev { left: 10px; }
-    .slider-btn-next { right: 10px; }
-    
+
+    .slider-container:hover .slider-btn {
+        opacity: 1;
+    }
+
+    .slider-btn:hover {
+        background: #D10024;
+    }
+
+    .slider-btn-prev {
+        left: 10px;
+    }
+
+    .slider-btn-next {
+        right: 10px;
+    }
+
     .thumb-list {
         display: flex;
         flex-direction: column;
@@ -107,6 +128,7 @@
         max-height: 450px;
         overflow-y: auto;
     }
+
     .thumb-item {
         border: 1px solid #E4E7ED;
         padding: 5px;
@@ -118,10 +140,17 @@
         background: #FFF;
         transition: all 0.2s ease;
     }
-    .thumb-item.active, .thumb-item:hover { border-color: #D10024; }
-    .thumb-item img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
-    /* CSS ĐÃ THÊM: Lớp phủ bảo vệ Form viết Review khi chưa Đăng nhập */
+        .thumb-item.active, .thumb-item:hover {
+            border-color: #D10024;
+        }
+
+        .thumb-item img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
     .review-form-wrapper {
         position: relative;
         background: #FFF;
@@ -129,11 +158,13 @@
         border: 1px solid #E4E7ED;
         border-radius: 6px;
     }
+
     .review-list {
         display: flex;
         flex-direction: column;
         gap: 16px;
     }
+
     .review-card {
         border: 1px solid #E4E7ED;
         border-radius: 10px;
@@ -141,6 +172,7 @@
         background: #FFF;
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
     }
+
     .review-card-header {
         display: flex;
         justify-content: space-between;
@@ -148,24 +180,31 @@
         gap: 10px;
         margin-bottom: 6px;
     }
+
     .review-card-meta {
         display: flex;
         align-items: center;
         gap: 8px;
         flex-wrap: wrap;
     }
+
     .review-card-date {
         font-size: 12px;
         color: #8D99AE;
     }
+
     .review-card-body {
         color: #333;
         font-size: 14px;
         line-height: 1.6;
     }
+
     .review-overlay {
         position: absolute;
-        top: 0; left: 0; width: 100%; height: 100%;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
         background: rgba(255, 255, 255, 0.85);
         backdrop-filter: blur(4px);
         display: flex;
@@ -177,6 +216,7 @@
         padding: 20px;
         border-radius: 6px;
     }
+
     .verified-badge {
         color: #28a745;
         font-size: 12px;
@@ -189,10 +229,51 @@
         gap: 4px;
         margin-left: 8px;
     }
+
     .rating-stars-display {
         color: #FFB300;
         margin-right: 5px;
     }
+
+    /* ==========================================================================
+           2. REVISED HTML DESIGNER SANDBOX (TAB-FRIENDLY)
+           ========================================================================== */
+    .custom-preview-sandbox {
+        /* FIXED: Removed 'all: unset' to protect your nav tab toggles functionality */
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
+        color: #1d1d1f !important;
+        display: block;
+        width: 100%;
+        margin-top: 15px;
+    }
+
+        /* Target inner content specifically so styles stay self-contained */
+        .custom-preview-sandbox *,
+        .custom-preview-sandbox *::before,
+        .custom-preview-sandbox *::after {
+            box-sizing: border-box !important;
+        }
+
+        /* Protect your custom markup layout features inside the tab body */
+        .custom-preview-sandbox div[style*="display: grid"],
+        .custom-preview-sandbox div[style*="grid"] {
+            display: grid !important;
+        }
+
+        .custom-preview-sandbox div[style*="display: flex"],
+        .custom-preview-sandbox div[style*="flex"] {
+            display: flex !important;
+        }
+
+        .custom-preview-sandbox table {
+            border-collapse: collapse !important;
+            width: 100% !important;
+        }
+
+        .custom-preview-sandbox ul {
+            list-style-position: inside !important;
+            padding-left: 10px !important;
+        }
 </style>
 
 <div class="section">
@@ -312,53 +393,126 @@
             
             <div class="col-md-12">
                 <div id="product-tab">
-                    <ul class="tab-nav">
-                        <li class="active"><a data-bs-toggle="tab" href="#tab1">Description</a></li>
+                    <ul class="tab-nav" style="display: flex; list-style: none; border-bottom: 2px solid #E4E7ED; padding-left: 0; margin-bottom: 30px; gap: 20px;">
+                        <li class="active" style="margin-bottom: -2px;">
+                            <a href="#tab1" style="display: block; padding: 10px 15px; font-weight: 700; text-transform: uppercase; color: #1E1F29; text-decoration: none; border-bottom: 2px solid #D10024;">Description</a>
+                        </li>
                         @if (Model.SingleProduct?.ProductDetails != null)
                         {
-                            <li><a data-bs-toggle="tab" href="#tab2">Details</a></li>
+                            <li style="margin-bottom: -2px;">
+                                <a href="#tab2" style="display: block; padding: 10px 15px; font-weight: 700; text-transform: uppercase; color: #6C7A89; text-decoration: none; border-bottom: 2px solid transparent;">Specifications</a>
+                            </li>
                         }
-                        <li id="reviewTabHeader"><a data-bs-toggle="tab" href="#tab3">Reviews (@Model.ProductReviews.Count)</a></li>
+                        <li id="reviewTabHeader" style="margin-bottom: -2px;">
+                            <a href="#tab3" style="display: block; padding: 10px 15px; font-weight: 700; text-transform: uppercase; color: #6C7A89; text-decoration: none; border-bottom: 2px solid transparent;">Reviews (@Model.ProductReviews.Count)</a>
+                        </li>
                     </ul>
+
                     <div class="tab-content">
+
                         <div id="tab1" class="tab-pane fade show active">
                             <div class="row">
                                 <div class="col-md-12">
-                                    <p>@Model.SingleProduct?.Description</p>
+                                    @if (Model.SingleProduct != null && !string.IsNullOrWhiteSpace(Model.SingleProduct.Description))
+                                    {
+                                        <div class="product-description-content custom-preview-sandbox">
+                                            @Html.Raw(Model.SingleProduct.Description)
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted">No description available for this product.</p>
+                                    }
                                 </div>
                             </div>
                         </div>
+
                         @if (Model.SingleProduct?.ProductDetails != null)
                         {
-                            <div id="tab2" class="tab-pane fade">
+                            <div id="tab2" class="tab-pane fade" style="display: none;">
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <ul class="custom-specs-list" style="list-style-type: none; padding-left: 0; line-height: 2;">
+                                        <div class="spec-grid-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; padding: 20px 0;">
+
                                             @if (!string.IsNullOrEmpty(Model.SingleProduct.ProductDetails.CPU))
-                                            { <li><strong style="width: 150px; display: inline-block;">CPU:</strong> @Model.SingleProduct.ProductDetails.CPU</li> }
+                                            {
+                                                <div class="spec-card" style="border-bottom: 1px solid #E4E7ED; padding-bottom: 16px;">
+                                                    <div class="spec-label" style="font-size: 12px; text-transform: uppercase; color: #8D99AE; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Processor (CPU)</div>
+                                                    <div class="spec-value" style="font-size: 16px; color: #1E1F29; font-weight: 600; line-height: 1.4;">@Model.SingleProduct.ProductDetails.CPU</div>
+                                                </div>
+                                            }
+
                                             @if (!string.IsNullOrEmpty(Model.SingleProduct.ProductDetails.RAM))
-                                            { <li><strong style="width: 150px; display: inline-block;">RAM:</strong> @Model.SingleProduct.ProductDetails.RAM</li> }
+                                            {
+                                                <div class="spec-card" style="border-bottom: 1px solid #E4E7ED; padding-bottom: 16px;">
+                                                    <div class="spec-label" style="font-size: 12px; text-transform: uppercase; color: #8D99AE; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Memory (RAM)</div>
+                                                    <div class="spec-value" style="font-size: 16px; color: #1E1F29; font-weight: 600; line-height: 1.4;">@Model.SingleProduct.ProductDetails.RAM</div>
+                                                </div>
+                                            }
+
                                             @if (!string.IsNullOrEmpty(Model.SingleProduct.ProductDetails.GPU))
-                                            { <li><strong style="width: 150px; display: inline-block;">GPU (VGA):</strong> @Model.SingleProduct.ProductDetails.GPU</li> }
+                                            {
+                                                <div class="spec-card" style="border-bottom: 1px solid #E4E7ED; padding-bottom: 16px;">
+                                                    <div class="spec-label" style="font-size: 12px; text-transform: uppercase; color: #8D99AE; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Graphics (GPU)</div>
+                                                    <div class="spec-value" style="font-size: 16px; color: #1E1F29; font-weight: 600; line-height: 1.4;">@Model.SingleProduct.ProductDetails.GPU</div>
+                                                </div>
+                                            }
+
                                             @if (!string.IsNullOrEmpty(Model.SingleProduct.ProductDetails.Storage))
-                                            { <li><strong style="width: 150px; display: inline-block;">Storage:</strong> @Model.SingleProduct.ProductDetails.Storage</li> }
+                                            {
+                                                <div class="spec-card" style="border-bottom: 1px solid #E4E7ED; padding-bottom: 16px;">
+                                                    <div class="spec-label" style="font-size: 12px; text-transform: uppercase; color: #8D99AE; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Storage</div>
+                                                    <div class="spec-value" style="font-size: 16px; color: #1E1F29; font-weight: 600; line-height: 1.4;">@Model.SingleProduct.ProductDetails.Storage</div>
+                                                </div>
+                                            }
+
                                             @if (!string.IsNullOrEmpty(Model.SingleProduct.ProductDetails.Display))
-                                            { <li><strong style="width: 150px; display: inline-block;">Display:</strong> @Model.SingleProduct.ProductDetails.Display</li> }
+                                            {
+                                                <div class="spec-card" style="border-bottom: 1px solid #E4E7ED; padding-bottom: 16px;">
+                                                    <div class="spec-label" style="font-size: 12px; text-transform: uppercase; color: #8D99AE; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Display</div>
+                                                    <div class="spec-value" style="font-size: 16px; color: #1E1F29; font-weight: 600; line-height: 1.4;">@Model.SingleProduct.ProductDetails.Display</div>
+                                                </div>
+                                            }
+
                                             @if (!string.IsNullOrEmpty(Model.SingleProduct.ProductDetails.Battery))
-                                            { <li><strong style="width: 150px; display: inline-block;">Battery:</strong> @Model.SingleProduct.ProductDetails.Battery</li> }
+                                            {
+                                                <div class="spec-card" style="border-bottom: 1px solid #E4E7ED; padding-bottom: 16px;">
+                                                    <div class="spec-label" style="font-size: 12px; text-transform: uppercase; color: #8D99AE; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Battery</div>
+                                                    <div class="spec-value" style="font-size: 16px; color: #1E1F29; font-weight: 600; line-height: 1.4;">@Model.SingleProduct.ProductDetails.Battery</div>
+                                                </div>
+                                            }
+
                                             @if (!string.IsNullOrEmpty(Model.SingleProduct.ProductDetails.Weight))
-                                            { <li><strong style="width: 150px; display: inline-block;">Weight:</strong> @Model.SingleProduct.ProductDetails.Weight</li> }
+                                            {
+                                                <div class="spec-card" style="border-bottom: 1px solid #E4E7ED; padding-bottom: 16px;">
+                                                    <div class="spec-label" style="font-size: 12px; text-transform: uppercase; color: #8D99AE; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Weight</div>
+                                                    <div class="spec-value" style="font-size: 16px; color: #1E1F29; font-weight: 600; line-height: 1.4;">@Model.SingleProduct.ProductDetails.Weight</div>
+                                                </div>
+                                            }
+
                                             @if (!string.IsNullOrEmpty(Model.SingleProduct.ProductDetails.OS))
-                                            { <li><strong style="width: 150px; display: inline-block;">OS:</strong> @Model.SingleProduct.ProductDetails.OS</li> }
+                                            {
+                                                <div class="spec-card" style="border-bottom: 1px solid #E4E7ED; padding-bottom: 16px;">
+                                                    <div class="spec-label" style="font-size: 12px; text-transform: uppercase; color: #8D99AE; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Operating System</div>
+                                                    <div class="spec-value" style="font-size: 16px; color: #1E1F29; font-weight: 600; line-height: 1.4;">@Model.SingleProduct.ProductDetails.OS</div>
+                                                </div>
+                                            }
+
                                             @if (!string.IsNullOrEmpty(Model.SingleProduct.ProductDetails.Extra))
-                                            { <li><strong style="width: 150px; display: inline-block;">Extra Info:</strong> @Model.SingleProduct.ProductDetails.Extra</li> }
-                                        </ul>
+                                            {
+                                                <div class="spec-card" style="border-bottom: 1px solid #E4E7ED; padding-bottom: 16px; grid-column: 1 / -1;">
+                                                    <div class="spec-label" style="font-size: 12px; text-transform: uppercase; color: #8D99AE; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Additional Information</div>
+                                                    <div class="spec-value" style="font-size: 15px; color: #555; font-weight: 500; line-height: 1.5;">@Model.SingleProduct.ProductDetails.Extra</div>
+                                                </div>
+                                            }
+
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         }
-                        
-                        <div id="tab3" class="tab-pane fade">
+
+                        <div id="tab3" class="tab-pane fade" style="display: none;">
                             <div class="row">
                                 <div class="col-md-6">
                                     <div id="reviews" style="max-height: 500px; overflow-y: auto; padding-right: 10px;">
@@ -399,10 +553,10 @@
                                         }
                                     </div>
                                 </div>
-                                
+
                                 <div class="col-md-6">
                                     <div class="review-form-wrapper">
-                                        
+
                                         @if (!isLoggedIn)
                                         {
                                             <div class="review-overlay">
@@ -417,15 +571,15 @@
 
                                         <form class="review-form" method="post" asp-page-handler="AddReview">
                                             <input type="hidden" name="productId" value="@Model.SingleProduct?.ProductID" />
-                                            
+
                                             <div class="form-group mb-3">
                                                 <label class="form-label" style="font-weight: 700; color: #1E1F29;">Username</label>
                                                 <input class="form-control" type="text" value="@Model.CurrentUsername" style="background-color: #F8F9FA; cursor: not-allowed;" readonly />
                                             </div>
-                                            
+
                                             <div class="form-group mb-3">
                                                 <label class="form-label" style="font-weight: 700; color: #1E1F29;">
-                                                    Your Rating <span style="color: #D10024;">*</span>: 
+                                                    Your Rating <span style="color: #D10024;">*</span>:
                                                     <span id="ratingOutput" style="font-weight: 800; color: #FFB300; margin-left: 5px;">5 <i class="fa fa-star"></i></span>
                                                 </label>
                                                 <input type="range" name="rating" id="ratingSlider" class="form-range w-100" min="1" max="5" value="5" style="accent-color: #D10024;" />
@@ -437,12 +591,12 @@
                                                     <span>5 Stars</span>
                                                 </div>
                                             </div>
-                                            
+
                                             <div class="form-group mb-4">
                                                 <label class="form-label" style="font-weight: 700; color: #1E1F29;">Your Review <span style="color: #D10024;">*</span></label>
                                                 <textarea class="form-control" name="comment" placeholder="Write your comments here..." rows="4" style="border: 1px solid #E4E7ED; border-radius: 4px; resize: none;" required></textarea>
                                             </div>
-                                            
+
                                             <button type="submit" class="primary-btn w-100" style="border-radius: 4px; font-weight: 700; text-transform: uppercase;">Submit Review</button>
                                         </form>
                                     </div>
@@ -459,25 +613,40 @@
 @section Scripts {
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // 1. Khối xử lý chuyển đổi Tab thông số
             var tabLinks = document.querySelectorAll('#product-tab .tab-nav a');
-            var tabPanes = document.querySelectorAll('#product-tab .tab-content .tab-pane');
+            var tabPanes = document.querySelectorAll('#product-tab .tab-pane');
+
             tabLinks.forEach(function (link) {
                 link.addEventListener('click', function (event) {
                     event.preventDefault();
                     var target = link.getAttribute('href');
                     if (!target) return;
-                    tabLinks.forEach(function (navLink) { navLink.parentElement?.classList.remove('active'); });
+
+                    tabLinks.forEach(function (navLink) {
+                        navLink.parentElement?.classList.remove('active');
+                        navLink.style.color = '#6C7A89';
+                        navLink.style.borderBottomColor = 'transparent';
+                    });
+
                     link.parentElement?.classList.add('active');
+                    link.style.color = '#1E1F29';
+                    link.style.borderBottomColor = '#D10024';
+
                     tabPanes.forEach(function (pane) {
                         var matches = '#' + pane.id === target;
-                        pane.classList.toggle('show', matches);
-                        pane.classList.toggle('active', matches);
+                        if (matches) {
+                            pane.style.display = 'block';
+                            setTimeout(() => {
+                                pane.classList.add('show', 'active');
+                            }, 10);
+                        } else {
+                            pane.style.display = 'none';
+                            pane.classList.remove('show', 'active');
+                        }
                     });
                 });
             });
 
-            // Nếu người dùng click vào link "Review(s)" ở đầu trang, tự nhảy xuống tab review
             const reviewLink = document.querySelector('.review-link');
             if (reviewLink) {
                 reviewLink.addEventListener('click', function(e) {
@@ -487,7 +656,6 @@
                 });
             }
 
-            // --- ĐÃ THÊM: SỰ KIỆN ĐỒNG BỘ THANH SLIDER SAO ĐÁNH GIÁ ---
             const slider = document.getElementById('ratingSlider');
             const output = document.getElementById('ratingOutput');
             if (slider && output) {
@@ -496,14 +664,13 @@
                 });
             }
 
-            // --- LOGIC SLIDER ẢNH THÔNG MINH ---
             const wrapper = document.getElementById('sliderWrapper');
             const sliderContainer = document.getElementById('productSlider');
             const thumbs = Array.from(document.querySelectorAll('.thumb-item'));
             const btnPrev = document.getElementById('btnPrev');
             const btnNext = document.getElementById('btnNext');
-            
-            let validIndices = [0]; 
+
+            let validIndices = [0];
             let currentIndex = 0;
             let autoSlideInterval;
 
@@ -538,7 +705,7 @@
                     img.addEventListener('error', function() { handleImageError(img, slideDiv, index); });
 
                     if (img.complete) {
-                        if (img.naturalWidth > 0) { handleImageLoaded(img, slideDiv, index); } 
+                        if (img.naturalWidth > 0) { handleImageLoaded(img, slideDiv, index); }
                         else { handleImageError(img, slideDiv, index); }
                     }
                 });
@@ -598,8 +765,6 @@
             setTimeout(() => { if (validIndices.length <= 1) { btnPrev.style.display = 'none'; btnNext.style.display = 'none'; } }, 1000);
 
             if (sliderContainer) {
-                let zoomDelayTimer;
-                let lastHoverEvent;
                 let zoomActive = false;
 
                 sliderContainer.addEventListener('mouseenter', function () {
@@ -613,32 +778,26 @@
                     const img = event.target.closest('.slider-zoom-image');
                     if (!img || !sliderContainer.contains(img)) return;
 
-                    lastHoverEvent = { event, img };
-                    clearTimeout(zoomDelayTimer);
                     if (zoomActive) {
                         const rect = img.getBoundingClientRect();
-                        const offsetX = lastHoverEvent.event.clientX - rect.left;
-                        const offsetY = lastHoverEvent.event.clientY - rect.top;
+                        const offsetX = event.clientX - rect.left;
+                        const offsetY = event.clientY - rect.top;
                         const posX = Math.max(0, Math.min(100, (offsetX / rect.width) * 100));
                         const posY = Math.max(0, Math.min(100, (offsetY / rect.height) * 100));
                         img.style.transformOrigin = `${posX}% ${posY}%`;
                         return;
                     }
 
-                    zoomDelayTimer = setTimeout(function () {
-                        const rect = img.getBoundingClientRect();
-                        const offsetX = lastHoverEvent.event.clientX - rect.left;
-                        const offsetY = lastHoverEvent.event.clientY - rect.top;
-                        const posX = Math.max(0, Math.min(100, (offsetX / rect.width) * 100));
-                        const posY = Math.max(0, Math.min(100, (offsetY / rect.height) * 100));
-                        img.classList.add('slider-zooming');
-                        img.style.transformOrigin = `${posX}% ${posY}%`;
-                        zoomActive = true;
-                    }, 200);
+                    const rect = img.getBoundingClientRect();
+                    const offsetX = event.clientX - rect.left;
+                    const offsetY = event.clientY - rect.top;
+                    const posX = Math.max(0, Math.min(100, (offsetX / rect.width) * 100));
+                    const posY = Math.max(0, Math.min(100, (offsetY / rect.height) * 100));
+                    img.classList.add('slider-zooming');
+                    img.style.transformOrigin = `${posX}% ${posY}%`;
+                    zoomActive = true;
                 });
                 sliderContainer.addEventListener('mouseleave', function () {
-                    clearTimeout(zoomDelayTimer);
-                    lastHoverEvent = null;
                     zoomActive = false;
                     sliderContainer.querySelectorAll('.slider-zoom-image').forEach(img => {
                         img.classList.remove('slider-zooming');
@@ -682,7 +841,6 @@
                 });
             }
 
-            // --- GIỮ NGUYÊN: Luồng Login Modal của Giỏ hàng ---
             const isLoggedIn = @(!string.IsNullOrEmpty(HttpContext.Session.GetString("UserId")) ? "true" : "false");
             const cartForm = document.getElementById('cartForm');
             const wishlistForm = document.getElementById('wishlistForm');
@@ -724,7 +882,7 @@
                     openLoginModal(returnUrl);
                 });
             }
-            
+
             var loginModalElement = document.getElementById('loginModal');
             if (loginModalElement) {
                 loginModalElement.addEventListener('hidden.bs.modal', function () {

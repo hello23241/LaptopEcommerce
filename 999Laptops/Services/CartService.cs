@@ -93,12 +93,24 @@ namespace LaptopEcommerceAndMore.Services
             return Task.CompletedTask;
         }
 
-        public Task ClearCartAsync(HttpContext httpContext, int accountId)
+        public async Task ClearCartAsync(HttpContext httpContext, int accountId)
         {
+            if (accountId > 0)
+            {
+                var dbCartItems = await _context.Cart
+                    .Where(c => c.UserID == accountId)
+                    .ToListAsync();
+
+                if (dbCartItems.Count > 0)
+                {
+                    _context.Cart.RemoveRange(dbCartItems);
+                    await _context.SaveChangesAsync();
+                }
+            }
+
+            // Clear any legacy/session-based cart cache as well
             var key = CartSessionKey + accountId;
-            var session = httpContext.Session;
-            session.Remove(key);
-            return Task.CompletedTask;
+            httpContext.Session.Remove(key);
         }
 
         public Task AddItemAsync(ShoppingCart cart, CartItem item)

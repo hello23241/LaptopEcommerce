@@ -2,29 +2,18 @@ using Microsoft.EntityFrameworkCore;
 using LaptopEcommerceAndMore.Data;
 using LaptopEcommerceAndMore.Services;
 using LaptopEcommerceAndMore.Interfaces;
-using Azure.Identity;
-using Azure.Extensions.AspNetCore.Configuration.Secrets;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --- 0. CẤU HÌNH AZURE KEY VAULT (CHỈ CHẠY TRÊN CLOUD) ---
-if (!builder.Environment.IsDevelopment())
-{
-    var keyVaultUri = new Uri("https://laptop-ecom-vault-2026.vault.azure.net/");
-    builder.Configuration.AddAzureKeyVault(keyVaultUri, new DefaultAzureCredential());
-}
-
-// --- 1. REGISTER SQL SERVER (SỬA ĐỂ ĐỌC TRỰC TIẾP KEY MÃ HÓA) ---
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration["ConnectionStrings--DefaultConnection"]
-                       ?? builder.Configuration["ConnectionStrings:DefaultConnection"]));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// [Giữ nguyên đoạn Register Services của bạn...]
 var mvcBuilder = builder.Services.AddControllersWithViews();
 mvcBuilder.AddViewComponentsAsServices();
 builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AllowAnonymousToPage("/Cart");
+    options.Conventions.AuthorizeFolder("/Admin", "AdminPanelAccess");
 });
 
 builder.Services.AddScoped<IDataService, DataService>();
@@ -54,31 +43,37 @@ builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.Cookies.C
         options.Cookie.HttpOnly = true;
         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     });
-builder.Services.AddRazorPages(options =>
+// --- ĐỊNH NGHĨA LUẬT PHÂN TẦNG QUYỀN HẠN ---
+builder.Services.AddAuthorization(options =>
 {
-    options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
+    // 1. Luật vào cửa Admin Panel: Phải thuộc 1 trong 3 nhóm quyền này
+    options.AddPolicy("AdminPanelAccess", policy =>
+        policy.RequireRole("Admin", "WarehouseStaff", "OrderManager"));
+
+    // 2. Các luật riêng biệt để chặn trang con (nếu sau này cần dùng)
+    options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+    options.AddPolicy("WarehouseOnly", policy => policy.RequireRole("Admin", "WarehouseStaff"));
+    options.AddPolicy("OrderOnly", policy => policy.RequireRole("Admin", "OrderManager"));
 });
 var app = builder.Build();
 
 // --- 3. SEED DATA INITIALIZATION ---
-/*
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     try
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
-        DbInitializer.Initialize(context);
+        var env = services.GetRequiredService<IWebHostEnvironment>();
+        DbInitializer.Initialize(context, env);
     }
     catch (Exception ex)
     {
         var message = ex.InnerException?.Message ?? ex.Message;
         Console.WriteLine("SEED ERROR: " + message);
-        // Lưu ý: Trên Cloud, nếu Seed lỗi có thể làm App không Start được. 
-        // Hãy đảm bảo Migration đã được chạy thành công trước đó.
-    }var builder = WebApplication
+    }
 }
-*/
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");

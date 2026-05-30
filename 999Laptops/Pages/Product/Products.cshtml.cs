@@ -27,23 +27,29 @@ namespace LaptopEcommerceAndMore.Pages.Product
         public int? BrandId { get; private set; }
         public string? CategoryName { get; private set; }
         public string? BrandName { get; private set; }
-        public decimal UsdToVndRate { get; private set; } = 25400m; // Biến chứa tỷ giá thực tế
+        public decimal UsdToVndRate { get; private set; } = 25400m;
+        public string? BrandLogo { get; private set; }
+        public string? CategoryIcon { get; private set; }
 
-        // ĐA SỬA: Đổi tên tham số nhận diện từ 'page' thành 'p' để tránh từ khóa cấm
         public async Task<IActionResult> OnGetAsync(int p = 1, int? categoryId = null, int? brandId = null)
         {
             const int pageSize = 9;
-            PageNumber = p < 1 ? 1 : p; // Gán lại giá trị dựa vào biến p
+            PageNumber = p < 1 ? 1 : p;
             CategoryId = categoryId;
             BrandId = brandId;
+
             if (CategoryId.HasValue)
             {
-                CategoryName = (await _dataService.GetCategoryByIdAsync(CategoryId.Value))?.CategoryName;
+                var cat = await _dataService.GetCategoryByIdAsync(CategoryId.Value);
+                CategoryName = cat?.CategoryName;
+                CategoryIcon = cat?.Icon; // <--- HỨNG ICON CỦA CATEGORY
             }
 
             if (BrandId.HasValue)
             {
-                BrandName = (await _dataService.GetBrandByIdAsync(BrandId.Value))?.BrandName;
+                var brand = await _dataService.GetBrandByIdAsync(BrandId.Value);
+                BrandName = brand?.BrandName;
+                BrandLogo = brand?.BrandLogo; // <--- HỨNG LOGO CỦA BRAND
             }
 
             var totalCount = await _dataService.GetProductCountAsync(CategoryId, BrandId);

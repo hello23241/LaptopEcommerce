@@ -119,57 +119,6 @@
                                 <h3 class="title">Order History</h3>
                             </div>
 
-                            @if (Model.OrderHistory.Any())
-                            {
-                                <div class="table-responsive">
-                                    <table class="table table-striped align-middle">
-                                        <thead>
-                                            <tr>
-                                                <th>Order #</th>
-                                                <th>Date (UTC)</th>
-                                                <th>Status</th>
-                                                <th>Total</th>
-                                                <th>Items</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach (var order in Model.OrderHistory)
-                                            {
-                                                var itemNames = order.OrderDetails
-                                                    .Select(od => od.Product?.ProductName ?? "Unknown")
-                                                    .Distinct()
-                                                    .ToList();
-                                                <tr>
-                                                    <td>#@order.OrderID</td>
-                                                    <td>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
-                                                    <td>@order.Status</td>
-                                                    <td>$@order.TotalAmount.ToString("N2")</td>
-                                                    <td>
-                                                        <div style="max-width: 320px; white-space: normal;">
-                                                            @string.Join(", ", itemNames)
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            }
-                                        </tbody>
-                                    </table>
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="alert alert-light text-center" style="border: 1px dashed #DDD;">
-                                    You haven't bought anything, go back to the store page and grab some goodies!
-                                </div>
-                            }
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content" style="border-radius: 12px; overflow: hidden;">
@@ -186,9 +135,10 @@
                     <div class="form-group mb-3">
                         <label class="form-label">
                             Email
-                            <i class="fa fa-question-circle text-muted" title="If this field is changed, you must verify your current email first, then verify the new one before it updates."></i>
+                            <i class="fa fa-question-circle text-muted" title="If this field is changed, you will have to verify your new email before your email is updated"></i>
                         </label>
                         <input class="form-control" type="email" name="EditInput.Email" value="@Model.EditInput?.Email" required />
+                        <small class="text-muted d-block mt-2" id="emailVerifyStatus">Verify your current email, then verify the new one.</small>
                     </div>
                     <div class="form-group mb-3">
                         <label class="form-label">Phone Number</label>
@@ -202,7 +152,12 @@
                         <label class="form-label">Current Password</label>
                         <input class="form-control" type="password" name="EditInput.CurrentPassword" required />
                     </div>
-                    <button type="button" id="btnSubmitProfile" class="btn w-100" style="background-color: #28a745; color: white;">Save Changes</button>
+                    <button type="submit" class="btn w-100" style="background-color: #28a745; color: white;">Save Changes</button>
+                    <div class="text-center mt-3">
+                        <button type="button" class="btn btn-link p-0" id="verifyOldEmailButton" style="color: #D10024; font-weight: 600;">Verify current email</button>
+                        <span class="text-muted"> | </span>
+                        <button type="button" class="btn btn-link p-0" id="verifyEmailButton" style="color: #D10024; font-weight: 600;">Verify new email</button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -240,25 +195,52 @@
     </div>
 </div>
 
-<div class="modal fade" id="verifyEmailModal" tabindex="-1" aria-labelledby="verifyEmailModalLabel" aria-hidden="true" data-email-change="false">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="border-radius: 12px; overflow: hidden;">
-            <div class="modal-header" id="verifyModalHeader" style="background-color: #007bff; color: white;">
-                <h5 class="modal-title" id="verifyEmailModalLabel" style="color: white;">Security Verification</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body" style="padding: 24px;">
-                <div id="verifyStatusMessage" style="display: none;"></div>
-                <p class="text-center">We have sent a 6-digit verification code to:<br><strong id="displayEmail" class="text-primary" style="font-size: 16px;"></strong></p>
-                
-                <form id="modalOtpForm">
-                    <input type="hidden" id="modalVerifyEmail" class="modalVerifyEmail" />
-                    <div class="form-group mb-4">
-                        <label class="form-label d-block text-center">Enter Verification Code</label>
-                        <input class="form-control text-center" id="modalHiddenOtp" maxlength="6" placeholder="000000" style="font-size: 24px; letter-spacing: 6px; font-weight: bold; max-width: 200px; margin: 0 auto;" required />
+                            @if (Model.OrderHistory.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-striped align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Order #</th>
+                                                <th>Date (UTC)</th>
+                                                <th>Status</th>
+                                                <th>Total</th>
+                                                <th>Items</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (var i = 0; i < Model.OrderHistory.Count; i++)
+                                            {
+                                                var order = Model.OrderHistory[i];
+                                                var itemNames = order.OrderDetails
+                                                    .Select(od => od.Product?.ProductName ?? "Unknown")
+                                                    .Distinct()
+                                                    .ToList();
+                                                <tr>
+                                                    <td>#@(i + 1)</td>
+                                                    <td>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                                    <td>@order.Status</td>
+                                                    <td>$@order.TotalAmount.ToString("N2")</td>
+                                                    <td>
+                                                        <div style="max-width: 320px; white-space: normal;">
+                                                            @string.Join(", ", itemNames)
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-light text-center" style="border: 1px dashed #DDD;">
+                                    You haven't bought anything, go back to the store page and grab some goodies!
+                                </div>
+                            }
+                        </div>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100" id="btnVerifyOtpSubmit">Verify & Continue</button>
-                </form>
+                </div>
             </div>
         </div>
     </div>
@@ -268,10 +250,8 @@
     <form id="profileOtpToken">
         @Html.AntiForgeryToken()
     </form>
-    
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // 1. Mượt mà cuộn xuống Lịch sử đơn hàng
             const orderHistoryLink = document.getElementById('orderHistoryLink');
             if (orderHistoryLink) {
                 orderHistoryLink.addEventListener('click', function (event) {
@@ -283,7 +263,6 @@
                 });
             }
 
-            // 2. Xử lý nút Quên mật khẩu trong Modal Thay đổi mật khẩu
             const forgotPasswordButton = document.getElementById('forgotPasswordButton');
             if (forgotPasswordButton) {
                 forgotPasswordButton.addEventListener('click', async function () {
@@ -310,159 +289,203 @@
                     }
 
                     const emailValue = '@Model.CurrentUser?.Email';
-                    showVerificationModal(emailValue, 'password', 'OTP sent! Please check your email to reset password.');
+                    const verifyEmailInput = document.getElementById('modalVerifyEmail');
+                    const displayEmail = document.getElementById('displayEmail');
+                    if (verifyEmailInput) verifyEmailInput.value = emailValue;
+                    document.querySelectorAll('.modalVerifyEmail').forEach(input => {
+                        input.value = emailValue;
+                    });
+                    if (displayEmail) displayEmail.textContent = emailValue;
+
+                    const verifyModalElement = document.getElementById('verifyEmailModal');
+                    if (verifyModalElement) {
+                        const verifyModal = new bootstrap.Modal(verifyModalElement);
+                        verifyModal.show();
+                    }
                 });
             }
 
-            // --- ĐẦU NÃO ĐIỀU HƯỚNG CHUỖI XÁC THỰC HAI EMAIL ---
             const editProfileForm = document.getElementById('editProfileForm');
-            const btnSubmitProfile = document.getElementById('btnSubmitProfile');
-            const verifyModalElement = document.getElementById('profileVerifyEmailModal');
+            const verifyEmailButton = document.getElementById('verifyEmailButton');
+            const verifyOldEmailButton = document.getElementById('verifyOldEmailButton');
             const modalOtpForm = document.getElementById('modalOtpForm');
             const modalHiddenOtp = document.getElementById('modalHiddenOtp');
             const verifyStatusMessage = document.getElementById('verifyStatusMessage');
+            const verifyModalElement = document.getElementById('verifyEmailModal');
             let pendingEmailChange = null;
-
-            if (btnSubmitProfile && editProfileForm) {
-                btnSubmitProfile.addEventListener('click', async function () {
-                    const emailInput = editProfileForm.querySelector('input[name="EditInput.Email"]');
-                    const currentEmail = '@Model.CurrentUser.Email';
-                    const newEmailValue = emailInput ? emailInput.value.trim() : '';
-
-                    // BƯỚC SÀNG LỌC: Nếu người dùng không sửa Email -> Cho submit thẳng ra Backend lưu DB luôn
-                    if (newEmailValue.toLowerCase() === currentEmail.toLowerCase()) {
-                        editProfileForm.submit();
-                        return;
-                    }
-
-                    // BẢO MẬT KÉP: Nếu Email bị thay đổi -> Chặn lại và ép gửi mã xác nhận đến EMAIL CŨ trước!
+            if (verifyOldEmailButton) {
+                verifyOldEmailButton.addEventListener('click', async function () {
                     const tokenInput = document.querySelector('#profileOtpToken input[name="__RequestVerificationToken"]');
                     const token = tokenInput ? tokenInput.value : '';
-                    
                     const response = await fetch('@Url.Page("/Account/Profile", "SendOldEmailOtp")', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token
+                        },
                         body: JSON.stringify({})
                     });
 
-                    if (response.ok) {
-                        const result = await response.json();
-                        if (result.success) {
-                            // Đóng modal Edit Profile lại để hiện modal OTP lên
-                            const editModalInstance = bootstrap.Modal.getInstance(document.getElementById('editProfileModal'));
-                            if (editModalInstance) editModalInstance.hide();
+                    if (!response.ok) {
+                        alert('Unable to send OTP. Please try again.');
+                        return;
+                    }
 
-                            // Thiết lập cấu hình modal cho bước 1: Email cũ
-                            showVerificationModal(currentEmail, 'old', 'Security check: An OTP has been sent to your CURRENT email address.');
-                        } else {
-                            alert(result.message || 'Error requesting code for current email.');
-                        }
+                    const result = await response.json();
+                    if (!result.success) {
+                        alert(result.message || 'Unable to send OTP yet.');
+                        return;
+                    }
+
+                    const confirmEmail = result.email;
+                    const verifyEmailInput = document.getElementById('modalVerifyEmail');
+                    const displayEmail = document.getElementById('displayEmail');
+                    if (verifyEmailInput) verifyEmailInput.value = confirmEmail;
+                    document.querySelectorAll('.modalVerifyEmail').forEach(input => {
+                        input.value = confirmEmail;
+                    });
+                    if (displayEmail) displayEmail.textContent = confirmEmail;
+
+                    pendingEmailChange = null;
+                    if (verifyStatusMessage) {
+                        verifyStatusMessage.textContent = '';
+                        verifyStatusMessage.className = '';
+                    }
+                    if (modalHiddenOtp) {
+                        modalHiddenOtp.value = '';
+                    }
+                    if (verifyModalElement) {
+                        verifyModalElement.dataset.emailChange = 'old';
+                        const verifyModal = new bootstrap.Modal(verifyModalElement);
+                        verifyModal.show();
                     }
                 });
             }
 
-            // Xử lý nộp mã OTP bằng AJAX (Bắc cầu tự động từ Old sang New)
+            if (verifyEmailButton && editProfileForm) {
+                verifyEmailButton.addEventListener('click', async function () {
+                    const emailInput = editProfileForm.querySelector('input[name="EditInput.Email"]');
+                    const emailValue = emailInput ? emailInput.value.trim() : '';
+                    if (!emailValue) {
+                        alert('Please enter a valid email address.');
+                        return;
+                    }
+
+                    const tokenInput = document.querySelector('#profileOtpToken input[name="__RequestVerificationToken"]');
+                    const token = tokenInput ? tokenInput.value : '';
+                    const response = await fetch('@Url.Page("/Account/Profile", "SendEmailOtp")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token
+                        },
+                        body: JSON.stringify({ email: emailValue })
+                    });
+
+                    if (!response.ok) {
+                        alert('Unable to send OTP. Please try again.');
+                        return;
+                    }
+
+                    const result = await response.json();
+                    if (!result.success) {
+                        alert(result.message || 'Unable to send OTP yet.');
+                        return;
+                    }
+
+                    const confirmEmail = result.email || emailValue;
+                    const verifyEmailInput = document.getElementById('modalVerifyEmail');
+                    const displayEmail = document.getElementById('displayEmail');
+                    if (verifyEmailInput) verifyEmailInput.value = confirmEmail;
+                    document.querySelectorAll('.modalVerifyEmail').forEach(input => {
+                        input.value = confirmEmail;
+                    });
+                    if (displayEmail) displayEmail.textContent = confirmEmail;
+
+                    pendingEmailChange = confirmEmail;
+                    if (verifyStatusMessage) {
+                        verifyStatusMessage.textContent = '';
+                        verifyStatusMessage.className = '';
+                    }
+                    if (modalHiddenOtp) {
+                        modalHiddenOtp.value = '';
+                    }
+                    if (verifyModalElement) {
+                        verifyModalElement.dataset.emailChange = 'new';
+                        const verifyModal = new bootstrap.Modal(verifyModalElement);
+                        verifyModal.show();
+                    }
+                });
+            }
+
             if (modalOtpForm && verifyModalElement) {
                 modalOtpForm.addEventListener('submit', async function (event) {
-                    event.preventDefault();
                     const mode = verifyModalElement.dataset.emailChange;
+                    if (mode !== 'new' && mode !== 'old') {
+                        return;
+                    }
+
+                    event.preventDefault();
                     const tokenInput = document.querySelector('#profileOtpToken input[name="__RequestVerificationToken"]');
                     const token = tokenInput ? tokenInput.value : '';
                     const otpValue = modalHiddenOtp ? modalHiddenOtp.value.trim() : '';
-                    
-                    // --- TRƯỜNG HỢP 1: XÁC THỰC XONG EMAIL CŨ -> BẮC CẦU SANG EMAIL MỚI ---
-                    if (mode === 'old') {
-                        const response = await fetch('@Url.Page("/Account/Profile", "ConfirmOldEmailOtp")', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
-                            body: JSON.stringify({ email: document.getElementById('modalVerifyEmail').value, otpCode: otpValue })
-                        });
+                    const endpoint = mode === 'old' ? 'ConfirmOldEmailOtp' : 'ConfirmEmailChange';
+                    const payload = mode === 'old'
+                        ? { email: document.getElementById('modalVerifyEmail')?.value || '', otpCode: otpValue }
+                        : { email: pendingEmailChange, otpCode: otpValue };
 
-                        const result = await response.json();
-                        if (result.success) {
-                            // Xóa sạch ô OTP cũ để chuẩn bị nhận OTP mới
-                            modalHiddenOtp.value = '';
+                    const response = await fetch('@Url.Page("/Account/Profile")?handler=' + endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token
+                        },
+                        body: JSON.stringify(payload)
+                    });
 
-                            // Lấy địa chỉ Email Mới đang kẹt trong form gốc
-                            const emailInput = editProfileForm.querySelector('input[name="EditInput.Email"]');
-                            const newEmailValue = emailInput ? emailInput.value.trim() : '';
-                            pendingEmailChange = newEmailValue;
+                    if (!response.ok) {
+                        alert('Unable to confirm OTP. Please try again.');
+                        return;
+                    }
 
-                            // BYPASS TỰ ĐỘNG: Bắn lệnh sinh OTP gửi thẳng đến Email MỚI ngay lập tức!
-                            const resNew = await fetch('@Url.Page("/Account/Profile", "SendEmailOtp")', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
-                                body: JSON.stringify({ email: newEmailValue })
-                            });
-
-                            const resNewResult = await resNew.json();
-                            if (resNewResult.success) {
-                                // Thay đổi giao diện Modal sang cấu hình xác thực Email Mới
-                                showVerificationModal(newEmailValue, 'new', 'Current email verified successfully! Now, enter the OTP sent to your NEW email.');
-                                document.getElementById('verifyModalHeader').style.backgroundColor = '#17a2b8'; // Đổi màu xanh lam nhạt cho phân biệt bước
-                            } else {
-                                updateStatusMessage(resNewResult.message || 'Error sending code to new email.', 'danger');
-                            }
+                    const result = await response.json();
+                    if (!result.success) {
+                        if (verifyStatusMessage) {
+                            verifyStatusMessage.textContent = result.message || 'OTP verification failed.';
+                            verifyStatusMessage.className = 'alert alert-danger';
                         } else {
-                            updateStatusMessage(result.message || 'Invalid current email verification code.', 'danger');
+                            alert(result.message || 'OTP verification failed.');
+                        }
+                        return;
+                    }
+
+                    if (mode === 'new') {
+                        const emailInput = editProfileForm.querySelector('input[name="EditInput.Email"]');
+                        if (emailInput && pendingEmailChange) {
+                            emailInput.value = pendingEmailChange;
                         }
                     }
-                    // --- TRƯỜNG HỢP 2: XÁC THỰC XONG EMAIL MỚI -> SẬP XONG SUBMIT FORM LƯU DB ---
-                    else if (mode === 'new') {
-                        const response = await fetch('@Url.Page("/Account/Profile", "ConfirmEmailChange")', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
-                            body: JSON.stringify({ email: pendingEmailChange, otpCode: otpValue })
-                        });
 
-                        const result = await response.json();
-                        if (result.success) {
-                            // Đóng hẳn Modal OTP
-                            const verifyModalInstance = bootstrap.Modal.getInstance(verifyModalElement);
-                            if (verifyModalInstance) verifyModalInstance.hide();
-                            
-                            // ĐÍNH VÀO VẠCH ĐÍCH: Kích hoạt lệnh ép Form chính submit lưu dữ liệu đồng loạt
-                            editProfileForm.submit();
-                        } else {
-                            updateStatusMessage(result.message || 'Invalid new email verification code.', 'danger');
-                        }
+                    if (verifyStatusMessage) {
+                        verifyStatusMessage.textContent = result.message || 'Email verified successfully.';
+                        verifyStatusMessage.className = 'alert alert-success';
+                    }
+
+                    verifyModalElement.dataset.emailChange = 'false';
+                    pendingEmailChange = null;
+                    const verifyModalInstance = bootstrap.Modal.getInstance(verifyModalElement);
+                    if (verifyModalInstance) {
+                        verifyModalInstance.hide();
                     }
                 });
-            }
 
-            // Hàm phụ trợ: Thiết lập và hiển thị Modal OTP chuyên nghiệp
-            function showVerificationModal(email, mode, message) {
-                document.getElementById('displayEmail').textContent = email;
-                document.getElementById('modalVerifyEmail').value = email;
-                verifyModalElement.dataset.emailChange = mode;
-                
-                if (message) {
-                    updateStatusMessage(message, 'info');
-                } else {
-                    verifyStatusMessage.style.display = 'none';
-                }
-
-                // Cấu hình lại màu Header tương ứng với các bước bảo mật
-                const header = document.getElementById('verifyModalHeader');
-                if (mode === 'old') header.style.backgroundColor = '#007bff'; // Xanh đậm cho mail cũ
-                if (mode === 'new') header.style.backgroundColor = '#17a2b8'; // Xanh cyan cho mail mới
-                if (mode === 'password') header.style.backgroundColor = '#6c757d'; // Xám cho pass
-
-                const modalInstance = bootstrap.Modal.getInstance(verifyModalElement) || new bootstrap.Modal(verifyModalElement);
-                modalInstance.show();
-            }
-
-            // Hàm phụ trợ: Cập nhật thông báo lỗi/thành công vào khung alert trong modal
-            function updateStatusMessage(text, type) {
-                verifyStatusMessage.textContent = text;
-                verifyStatusMessage.className = `alert alert-${type} text-center`;
-                verifyStatusMessage.style.display = 'block';
-                verifyStatusMessage.style.padding = '8px';
-                verifyStatusMessage.style.fontSize = '13px';
+                // verifyModalElement.addEventListener('hidden.bs.modal', function () {
+                    // verifyModalElement.dataset.emailChange = 'false';
+                    // pendingEmailChange = null;
+                // });
             }
         });
 
-        // Tính năng Đóng/Mở mắt để xem thông tin nhạy cảm (Phone/Address)
         function toggleSecret(type) {
             const textElem = document.getElementById('text' + type);
             const iconElem = document.getElementById('icon' + type);
@@ -470,10 +493,12 @@
             const maskedVal = document.getElementById('masked' + type).value;
 
             if (textElem.innerText === maskedVal) {
+                // HIỆN THÔNG TIN
                 textElem.innerText = fullVal;
                 iconElem.classList.replace('fa-eye-slash', 'fa-eye');
                 textElem.classList.replace('text-success', 'text-primary');
             } else {
+                // ẨN THÔNG TIN
                 textElem.innerText = maskedVal;
                 iconElem.classList.replace('fa-eye', 'fa-eye-slash');
                 textElem.classList.replace('text-primary', 'text-success');

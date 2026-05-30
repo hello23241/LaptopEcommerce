@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication;
+ï»¿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -22,14 +22,16 @@ namespace LaptopEcommerceAndMore.Pages.Account
             _context = context;
             _emailService = emailService;
         }
-
         public async Task<IActionResult> OnGetLogout(string? returnUrl = null)
         {
-            // 1. Xóa Session
             HttpContext.Session.Clear();
 
-            // 2. Xóa Cookie xác th?c c?a h? th?ng
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+            if (returnUrl != null && returnUrl.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                return RedirectToPage("/Index");
+            }
 
             if (returnUrl != null && Url.IsLocalUrl(returnUrl))
             {

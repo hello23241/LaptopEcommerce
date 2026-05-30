@@ -34,11 +34,11 @@ namespace LaptopEcommerceAndMore.Pages.Account
 
             if (mailFlag == "Success")
             {
-                StatusMessage = "Verification code has been sent!";
+                StatusMessage = "Verification code has been sent successfully!";
             }
             else if (mailFlag == "Failed")
             {
-                StatusMessage = "Failed to send email. Please check your email or try resending the code.";
+                StatusMessage = "Failed to send email. Please check your address or try resending the code.";
             }
 
             ShowResend = (user != null && user.CodeExpiry < DateTime.Now) || (mailFlag == "Failed");
@@ -69,9 +69,16 @@ namespace LaptopEcommerceAndMore.Pages.Account
 
         public async Task<IActionResult> OnPostAsync()
         {
-            if (string.IsNullOrEmpty(OtpCode) || OtpCode.Length < 6)
+            if (string.IsNullOrEmpty(OtpCode))
             {
-                ModelState.AddModelError(string.Empty, "Please enter a valid 6-digit verification code.");
+                ModelState.AddModelError(string.Empty, "Please enter your 6-digit verification code.");
+                return Page();
+            }
+
+            OtpCode = OtpCode.Trim();
+            if (OtpCode.Length != 6)
+            {
+                ModelState.AddModelError(string.Empty, "The verification code must be exactly 6 digits.");
                 return Page();
             }
 
@@ -79,10 +86,11 @@ namespace LaptopEcommerceAndMore.Pages.Account
 
             if (user == null)
             {
-                ModelState.AddModelError(string.Empty, "Can't find user information.");
+                ModelState.AddModelError(string.Empty, "Account information could not be found.");
                 return Page();
             }
-            if (user.EmailConfirmationCode == OtpCode)
+
+            if (string.Equals(user.EmailConfirmationCode?.Trim(), OtpCode))
             {
                 if (user.CodeExpiry > DateTime.Now)
                 {
@@ -93,17 +101,17 @@ namespace LaptopEcommerceAndMore.Pages.Account
 
                     await _context.SaveChangesAsync();
 
-                    TempData["SuccessMessage"] = "Successfully verified your email. You can now log in.";
+                    TempData["SuccessMessage"] = "Your email has been successfully verified! You can now log in.";
                     return RedirectToPage("Login");
                 }
                 else
                 {
-                    ModelState.AddModelError(string.Empty, "OTP has expired. Please log in again to receive a new code.");
+                    ModelState.AddModelError(string.Empty, "The verification code has expired. Please request a new one.");
                 }
             }
             else
             {
-                ModelState.AddModelError(string.Empty, "The verification code is incorrect.");
+                ModelState.AddModelError(string.Empty, "The verification code you entered is incorrect.");
             }
 
             return Page();
